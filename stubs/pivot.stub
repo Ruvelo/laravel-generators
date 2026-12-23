@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('{{ pivotTable }}', function (Blueprint $table) {
+            $table->foreignId('{{ columnOne }}_id')->index()->constrained('{{ tableOne }}')->cascadeOnDelete();
+            $table->foreignId('{{ columnTwo }}_id')->index()->constrained('{{ tableTwo }}')->cascadeOnDelete();
+            $table->primary(['{{ columnOne }}_id', '{{ columnTwo }}_id']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('{{ pivotTable }}');
+    }
+};

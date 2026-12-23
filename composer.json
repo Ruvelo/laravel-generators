@@ -1,0 +1,74 @@
+{
+    "name": "ruvelo/laravel-generators",
+    "description": "make:migration:schema and make:migration:pivot for Laravel 12 and 13: a drop-in successor to laracasts/generators. The same commands and --schema syntax, migrations in today's Laravel style, and foreign keys that roll back.",
+    "keywords": [
+        "laravel",
+        "generators",
+        "migrations",
+        "schema",
+        "pivot",
+        "artisan",
+        "make",
+        "laracasts-generators"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "François Bultez",
+            "homepage": "https://github.com/francoisbultez",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/filesystem": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.13",
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "conflict": {
+        "laracasts/generators": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ruvelo\\Generators\\": "src/"
+        },
+        "files": [
+            "src/aliases.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ruvelo\\Generators\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Ruvelo\\Generators\\GeneratorsServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint --test",
+        "format": "pint",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
