@@ -27,6 +27,12 @@ final class NameParserTest extends TestCase
         yield 'no _table suffix' => ['create_posts', 'create', 'posts'];
         yield 'several connectors' => ['add_city_and_country_to_addresses_table', 'add', 'addresses'];
         yield 'capitalised action' => ['Create_posts_table', 'create', 'posts'];
+        yield 'create keeps connectors in the table name' => ['create_terms_of_service_table', 'create', 'terms_of_service'];
+        yield 'create keeps "for" in the table name' => ['create_orders_for_shops_table', 'create', 'orders_for_shops'];
+        yield 'make keeps connectors too' => ['make_terms_of_service_table', 'create', 'terms_of_service'];
+        yield 'insert into' => ['insert_votes_into_users_table', 'add', 'users'];
+        yield 'drop a whole table' => ['drop_posts_table', 'drop', 'posts'];
+        yield 'delete a whole table' => ['delete_old_posts_table', 'drop', 'old_posts'];
         yield 'unknown action' => ['rename_posts_table', 'rename', 'posts'];
     }
 

@@ -20,7 +20,10 @@ class SyntaxBuilder
      * @param  array{action: string, table: string}  $meta
      * @return array{up: string, down: string}
      *
-     * @throws GeneratorException When the action is not create, add or remove.
+     * A "drop" with no columns drops the table (and has nothing to put back
+     * in down()); with columns, it drops those, as a "remove" does.
+     *
+     * @throws GeneratorException When the action is not create, add, remove or drop.
      */
     public function create(?array $schema, array $meta): array
     {
@@ -36,6 +39,10 @@ class SyntaxBuilder
                 'up' => $this->changeTable($table, $this->addColumns($schema)),
                 'down' => $this->changeTable($table, $this->dropColumns($schema)),
             ],
+            'drop' => $schema === [] ? [
+                'up' => sprintf('Schema::dropIfExists(%s);', $this->quote($table)),
+                'down' => '//',
+            ] : $this->create($schema, ['action' => 'remove', 'table' => $table]),
             'remove' => [
                 'up' => $this->changeTable($table, $this->dropColumns($schema)),
                 'down' => $this->changeTable($table, $this->addColumns($schema)),

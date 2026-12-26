@@ -34,25 +34,29 @@ class MigrationMakeCommand extends Command
     public function handle(): int
     {
         $name = Str::snake(trim($this->text('name')));
-        $meta = (new NameParser)->parse($name);
+        $meta = $this->laravel->make(NameParser::class)->parse($name);
 
         try {
-            $schema = (new SchemaParser)->parse($this->schemaOption());
-            $body = (new SyntaxBuilder)->create($schema, $meta);
+            $schema = $this->laravel->make(SchemaParser::class)->parse($this->schemaOption());
+            $body = $this->laravel->make(SyntaxBuilder::class)->create($schema, $meta);
         } catch (GeneratorException $e) {
             $this->components->error($e->getMessage());
 
             return self::FAILURE;
         }
 
-        $stub = $this->files->get(__DIR__.'/../../stubs/migration.stub');
+        $stub = $this->files->get($this->stubPath('migration.schema.stub', 'migration.stub'));
 
         if ($this->writeMigration($this->files, $name, $this->fill($stub, $body)) === null) {
             return self::FAILURE;
         }
 
         if ($this->wantsModel()) {
-            $this->call('make:model', ['name' => Str::studly(Str::singular($meta['table']))]);
+            if ($meta['action'] === 'create') {
+                $this->call('make:model', ['name' => Str::studly(Str::singular($meta['table']))]);
+            } else {
+                $this->components->warn('No model made: --model only applies to create migrations.');
+            }
         }
 
         return self::SUCCESS;
@@ -97,7 +101,7 @@ class MigrationMakeCommand extends Command
     {
         return [
             ['schema', 's', InputOption::VALUE_OPTIONAL, 'The columns, like "title:string, body:text:nullable, user_id:foreignId:constrained"', null],
-            ['model', null, InputOption::VALUE_OPTIONAL, 'Also create a model for the table', false],
+            ['model', null, InputOption::VALUE_OPTIONAL, 'Also create a model for the table (create migrations only)', false],
             ['path', null, InputOption::VALUE_OPTIONAL, 'The folder to write the migration in, relative to the app root', null],
         ];
     }

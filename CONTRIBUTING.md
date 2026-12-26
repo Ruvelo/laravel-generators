@@ -44,5 +44,5 @@ composer check
 | `src/Migrations/SchemaParser.php` | Reads `--schema` into columns |
 | `src/Migrations/SyntaxBuilder.php` | Writes the bodies of `up()` and `down()` |
 | `src/Commands/` | `make:migration:schema` and `make:migration:pivot` |
-| `stubs/` | The migration files they fill in |
+| `stubs/` | The migration files they fill in (an app's own `stubs/migration.schema.stub` and `migration.pivot.stub` win) |
 | `src/LegacyAliases.php` | laracasts/generators' class names |
