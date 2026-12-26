@@ -55,7 +55,7 @@ class PivotMigrationMakeCommand extends Command
 
         $pivot = implode('_', $columns);
 
-        $stub = $this->files->get(__DIR__.'/../../stubs/pivot.stub');
+        $stub = $this->files->get($this->stubPath('migration.pivot.stub', 'pivot.stub'));
 
         $contents = $this->fill($stub, [
             'pivotTable' => $pivot,

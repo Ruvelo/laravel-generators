@@ -96,6 +96,67 @@ final class CommandsTest extends TestCase
         $this->assertTrue(Schema::hasColumn('posts', 'excerpt'));
     }
 
+    public function test_drop_without_a_schema_drops_the_table(): void
+    {
+        $this->artisan('make:migration:schema', ['name' => 'create_posts_table', '--schema' => 'title:string', '--path' => $this->relative])->assertSuccessful();
+        $this->migrate();
+
+        $this->travel(1)->seconds();
+        $this->artisan('make:migration:schema', ['name' => 'drop_posts_table', '--path' => $this->relative])->assertSuccessful();
+
+        $contents = $this->files->get($this->migrations()[1]);
+        $this->assertStringContainsString("Schema::dropIfExists('posts');", $contents);
+        $this->assertStringNotContainsString('Schema::table(', $contents);
+
+        $this->migrate();
+        $this->assertFalse(Schema::hasTable('posts'));
+
+        $this->rollback();
+    }
+
+    public function test_create_keeps_connectors_in_the_table_name(): void
+    {
+        $this->artisan('make:migration:schema', ['name' => 'create_terms_of_service_table', '--path' => $this->relative])->assertSuccessful();
+        $this->migrate();
+
+        $this->assertTrue(Schema::hasTable('terms_of_service'));
+    }
+
+    public function test_the_apps_own_stubs_are_used_when_it_has_them(): void
+    {
+        $stubs = $this->app->basePath('stubs');
+        $this->files->ensureDirectoryExists($stubs);
+        $this->files->put($stubs.'/migration.schema.stub', "<?php // custom schema stub\n// {{ up }}\n// {{ down }}\n");
+        $this->files->put($stubs.'/migration.pivot.stub', "<?php // custom pivot stub {{ pivotTable }}\n");
+
+        try {
+            $this->artisan('make:migration:schema', ['name' => 'create_dogs_table', '--path' => $this->relative])->assertSuccessful();
+            $this->artisan('make:migration:pivot', ['tableOne' => 'tags', 'tableTwo' => 'posts', '--path' => $this->relative])->assertSuccessful();
+
+            $contents = implode("\n", array_map(fn (string $file): string => $this->files->get($file), $this->migrations()));
+
+            $this->assertStringContainsString("<?php // custom schema stub\n// Schema::create('dogs'", $contents);
+            $this->assertStringContainsString('<?php // custom pivot stub post_tag', $contents);
+        } finally {
+            $this->files->delete([$stubs.'/migration.schema.stub', $stubs.'/migration.pivot.stub']);
+        }
+    }
+
+    public function test_the_parsers_come_from_the_container(): void
+    {
+        $this->app->instance(\Ruvelo\Generators\Migrations\NameParser::class, new class extends \Ruvelo\Generators\Migrations\NameParser
+        {
+            public function parse(string $name): array
+            {
+                return ['action' => 'create', 'table' => 'swapped'];
+            }
+        });
+
+        $this->artisan('make:migration:schema', ['name' => 'create_dogs_table', '--path' => $this->relative])->assertSuccessful();
+
+        $this->assertStringContainsString("Schema::create('swapped'", $this->files->get($this->onlyMigration()));
+    }
+
     public function test_foreign_id_and_constrained_pass_through(): void
     {
         $this->artisan('make:migration:schema', ['name' => 'create_users_table', '--path' => $this->relative])->assertSuccessful();
@@ -198,6 +259,13 @@ final class CommandsTest extends TestCase
 
             $this->artisan('make:migration:schema', ['name' => 'create_snakes_table', '--path' => $this->relative])->assertSuccessful();
             $this->assertFileDoesNotExist($models.'/Snake.php');
+
+            // Only a create makes one: Dog exists already, and make:model would fail on it.
+            $this->artisan('make:migration:schema', ['name' => 'add_age_to_dogs_table', '-s' => 'age:integer', '--model' => 'true', '--path' => $this->relative])
+                ->expectsOutputToContain('--model only applies to create migrations')
+                ->assertSuccessful();
+            $this->artisan('make:migration:schema', ['name' => 'add_age_to_horses_table', '-s' => 'age:integer', '--model' => 'true', '--path' => $this->relative])->assertSuccessful();
+            $this->assertFileDoesNotExist($models.'/Horse.php');
         } finally {
             array_map(fn (string $file) => $this->files->delete($file), $made);
         }

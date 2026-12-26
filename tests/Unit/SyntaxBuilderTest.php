@@ -71,6 +71,23 @@ final class SyntaxBuilderTest extends TestCase
         $this->assertSame($add['down'], $remove['up']);
     }
 
+    public function test_drop_with_no_columns_drops_the_table(): void
+    {
+        $body = (new SyntaxBuilder)->create(null, ['table' => 'posts', 'action' => 'drop']);
+
+        $this->assertSame(['up' => "Schema::dropIfExists('posts');", 'down' => '//'], $body);
+    }
+
+    public function test_drop_with_columns_drops_those_columns(): void
+    {
+        $schema = (new SchemaParser)->parse('excerpt:string:nullable');
+
+        $this->assertSame(
+            (new SyntaxBuilder)->create($schema, ['table' => 'posts', 'action' => 'remove']),
+            (new SyntaxBuilder)->create($schema, ['table' => 'posts', 'action' => 'drop']),
+        );
+    }
+
     public function test_an_empty_change_is_a_comment(): void
     {
         $body = (new SyntaxBuilder)->create([], ['table' => 'posts', 'action' => 'add']);

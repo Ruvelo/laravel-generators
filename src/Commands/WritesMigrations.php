@@ -52,6 +52,17 @@ trait WritesMigrations
         return $root.'/'.ltrim($path, '/');
     }
 
+    /**
+     * The app's own stub, stubs/{$published} in its root, when it has one;
+     * the package's otherwise.
+     */
+    protected function stubPath(string $published, string $packaged): string
+    {
+        $custom = $this->laravel->basePath('stubs/'.$published);
+
+        return is_file($custom) ? $custom : __DIR__.'/../../stubs/'.$packaged;
+    }
+
     protected function text(string $argument): string
     {
         $value = $this->argument($argument);
